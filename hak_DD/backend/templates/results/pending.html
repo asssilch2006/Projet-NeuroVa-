@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Analysis running{% endblock %}
+{% block page_heading %}Inference in progress{% endblock %}
+{% block breadcrumbs %}
+<div class="nv-breadcrumb">
+  <a href="{{ url_for('site.dashboard') }}">Dashboard</a>
+  · Job #{{ job.id }}
+</div>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="nv-card nv-card-pad">
+      <div class="nv-stepper mb-4">
+        <span class="nv-step-active"><em>1</em> Upload</span>
+        <span class="nv-step-active"><em>2</em> Queue</span>
+        <span><em>3</em> Inference</span>
+        <span><em>4</em> Results</span>
+      </div>
+      <h2 class="nv-card-title">Processing job #{{ job.id }}</h2>
+      <p class="nv-card-sub">Your Celery worker updates progress; this view polls <code>/exams/jobs/{{ job.id }}/status</code>.</p>
+      <div class="mb-2 nv-split">
+        <span class="nv-muted">Status <strong id="jobStatus" class="text-dark">{{ job.status }}</strong></span>
+        <span id="jobProgressText" class="fw-semibold">{{ job.progress }}%</span>
+      </div>
+      <div class="progress rounded-pill" style="height: 10px;" role="progressbar" aria-label="Job progress">
+        <div id="jobProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: {{ job.progress }}%"></div>
+      </div>
+      <p id="jobMessage" class="small nv-muted mt-3 mb-0">Checking again every 3 seconds…</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const jobId = {{ job.id }};
+  const statusEl = document.getElementById("jobStatus");
+  const progressBar = document.getElementById("jobProgressBar");
+  const progressText = document.getElementById("jobProgressText");
+  const message = document.getElementById("jobMessage");
+
+  async function pollStatus() {
+    try {
+      const res = await fetch(`/exams/jobs/${jobId}/status`);
+      const data = await res.json();
+      if (!res.ok) {
+        message.textContent = data.error || "Failed to fetch job status.";
+        return;
+      }
+      statusEl.textContent = data.status;
+      progressBar.style.width = `${data.progress}%`;
+      progressText.textContent = `${data.progress}%`;
+
+      if (data.status === "done") {
+        message.textContent = "Inference complete. Redirecting…";
+        setTimeout(() => { window.location.href = `/results/jobs/${jobId}`; }, 900);
+        return;
+      }
+      if (data.status === "failed") {
+        message.textContent = data.error_message || "Inference failed.";
+        progressBar.classList.remove("progress-bar-animated");
+        progressBar.classList.add("bg-danger");
+        return;
+      }
+      setTimeout(pollStatus, 3000);
+    } catch (error) {
+      message.textContent = "Network error while checking status.";
+      setTimeout(pollStatus, 5000);
+    }
+  }
+  setTimeout(pollStatus, 2000);
+</script>
+{% endblock %}

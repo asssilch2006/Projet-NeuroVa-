@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_heading %}Settings{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="nv-card nv-card-pad">
+      <h2 class="nv-card-title">Account</h2>
+      <p class="nv-card-sub">Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }}).</p>
+      <p class="nv-muted mb-0">
+        Profile editing is not exposed yet; update the doctor row in the database if you need to change specialty or email.
+      </p>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="nv-card nv-card-pad">
+      <h2 class="nv-card-title">Registered specialty</h2>
+      <p class="nv-card-sub">
+        {% if doctor_workflow == 'brain_tumor' %}
+          <span class="nv-badge nv-badge--info">Brain tumor · MRI</span>
+          <span class="d-block mt-2 nv-muted">Upload UI defaults to four MRI volumes and the 3D brain pipeline.</span>
+        {% elif doctor_workflow == 'diabetic_retinopathy' %}
+          <span class="nv-badge nv-badge--muted">Diabetic retinopathy · Fundus</span>
+          <span class="d-block mt-2 nv-muted">Upload UI defaults to a single fundus image and DR grading.</span>
+        {% else %}
+          <span class="nv-badge nv-badge--warn">Not set</span>
+          <span class="d-block mt-2 nv-muted">Pick a specialty when registering a new account, or map the string in <code>app/specialty.py</code>.</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Forbidden{% endblock %}
+{% block page_heading %}Access denied{% endblock %}
+{% block content %}
+<div class="nv-card nv-card-pad text-center py-5">
+  <h2 class="nv-card-title">You do not have access to this resource</h2>
+  <p class="nv-muted mb-4">If you believe this is a mistake, switch accounts or contact your administrator.</p>
+  <a class="nv-btn nv-btn--primary" href="{{ url_for('patients.list_patients') if current_user.is_authenticated else url_for('site.landing') }}">Continue</a>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Upload exam{% endblock %}
+{% block page_heading %}Upload &amp; analyze{% endblock %}
+{% block breadcrumbs %}
+<div class="nv-breadcrumb">
+  <a href="{{ url_for('patients.list_patients') }}">Patients</a>
+  · <a href="{{ url_for('patients.view_patient', patient_id=folder.patient_id) }}">Patient</a>
+  · Upload
+</div>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9">
+    <div class="nv-card nv-card-pad">
+      <div class="nv-stepper" aria-hidden="true">
+        <span class="nv-step-active"><em>1</em> Upload</span>
+        <span><em>2</em> Pre-treatment</span>
+        <span><em>3</em> Inference</span>
+        <span><em>4</em> Overlays</span>
+        <span><em>5</em> Report</span>
+      </div>
+
+      <h2 class="nv-card-title">Folder #{{ folder.id }} · {{ folder.title }}</h2>
+      <p class="nv-card-sub">Files are saved under <code>storage/uploads</code> and a job is pushed to Redis for your Celery worker.</p>
+
+      <form method="post" action="{{ url_for('exams.create_exam', folder_id=folder.id) }}" enctype="multipart/form-data" class="mt-3">
+        {% if doctor_workflow == 'brain_tumor' %}
+          <input type="hidden" name="modality" value="mri" />
+          <input type="hidden" name="model_type" value="brain_3d" />
+          <div class="alert alert-info border-0 rounded-3 mb-4" style="background:#eff6ff;color:#1e3a8a;">
+            <strong>Brain MRI workflow.</strong> Upload exactly four volumes (typically T1, T1c, T2, FLAIR). Filename hints help the backend map modalities.
+          </div>
+        {% elif doctor_workflow == 'diabetic_retinopathy' %}
+          <input type="hidden" name="modality" value="retina_fundus" />
+          <input type="hidden" name="model_type" value="diabetic_retinopathy" />
+          <div class="alert alert-info border-0 rounded-3 mb-4" style="background:#f0fdf4;color:#14532d;">
+            <strong>Retina workflow.</strong> Upload a single fundus image. Supported raster formats plus NIfTI per backend validation.
+          </div>
+        {% else %}
+          <div class="nv-form-grid nv-form-grid--2">
+            <div class="nv-form-row">
+              <label class="nv-form-label" for="modalitySelect">Modality</label>
+              <select class="nv-select" name="modality" id="modalitySelect" required>
+                <option value="mri">MRI</option>
+                <option value="ultrasound">Ultrasound</option>
+                <option value="retina_fundus">Retina fundus</option>
+              </select>
+            </div>
+            <div class="nv-form-row">
+              <label class="nv-form-label" for="modelSelect">Model</label>
+              <select class="nv-select" name="model_type" id="modelSelect" required>
+                <option value="brain_3d">3D brain tumor</option>
+                <option value="diabetic_retinopathy">Diabetic retinopathy</option>
+              </select>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="approach">Approach / variant</label>
+          <input id="approach" class="nv-input" name="approach" placeholder="e.g. multiclass-v1" />
+          <span class="nv-muted small d-block mt-1" id="approachHelp">Track preprocessing or model variants.</span>
+        </div>
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="notes">Clinical notes</label>
+          <textarea id="notes" class="nv-textarea" name="notes" placeholder="Optional context for the care team"></textarea>
+        </div>
+
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="examFilesInput">Exam files</label>
+          <div class="nv-dropzone">
+            <div class="fw-semibold mb-1">Drag &amp; drop or browse</div>
+            <p class="nv-muted small mb-2" id="filesHelp">
+              {% if doctor_workflow == 'brain_tumor' %}
+                Select exactly four MRI files (.nii / .nii.gz).
+              {% elif doctor_workflow == 'diabetic_retinopathy' %}
+                Select one fundus image or volume.
+              {% else %}
+                Brain: four files. Retina: one file.
+              {% endif %}
+            </p>
+            <input class="form-control" type="file" name="files" id="examFilesInput" required />
+          </div>
+        </div>
+
+        <div class="nv-split mt-4">
+          <a href="{{ url_for('patients.view_patient', patient_id=folder.patient_id) }}" class="nv-btn nv-btn--ghost">Back to patient</a>
+          <button type="submit" class="nv-btn nv-btn--primary">Launch analysis</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const modalitySelect = document.getElementById("modalitySelect");
+  const modelSelect = document.getElementById("modelSelect");
+  const approachHelp = document.getElementById("approachHelp");
+  const examFilesInput = document.getElementById("examFilesInput");
+  const filesHelp = document.getElementById("filesHelp");
+  if (!examFilesInput) {
+    /* no file input (should not happen) */
+  } else if (!modalitySelect || !modelSelect) {
+    const wf = "{{ doctor_workflow or '' }}";
+    const isBrain = wf === "brain_tumor";
+    examFilesInput.multiple = isBrain;
+    examFilesInput.accept = isBrain ? ".nii,.nii.gz" : ".nii,.nii.gz,.png,.jpg,.jpeg,.bmp,.tif,.tiff";
+    if (filesHelp) {
+      filesHelp.textContent = isBrain
+        ? "Select exactly four MRI files (.nii / .nii.gz)."
+        : "Select one fundus-compatible file.";
+    }
+    examFilesInput.addEventListener("change", function () {
+      const count = this.files ? this.files.length : 0;
+      if (isBrain && count && count !== 4) {
+        this.setCustomValidity("3D brain tumor requires exactly 4 files.");
+      } else if (!isBrain && count && count !== 1) {
+        this.setCustomValidity("Please upload exactly 1 file.");
+      } else {
+        this.setCustomValidity("");
+      }
+    });
+  } else {
+    const rules = { mri: "brain_3d", ultrasound: "brain_3d", retina_fundus: "diabetic_retinopathy" };
+
+    function updateUploadRules() {
+      const isBrain3d = modelSelect.value === "brain_3d";
+      examFilesInput.multiple = isBrain3d;
+      examFilesInput.accept = isBrain3d ? ".nii,.nii.gz" : ".nii,.nii.gz,.png,.jpg,.jpeg,.bmp,.tif,.tiff";
+      filesHelp.textContent = isBrain3d
+        ? "For 3D brain tumor: upload exactly 4 files (commonly T1, T1c, T2, FLAIR)."
+        : "Upload 1 file. Allowed: .nii/.nii.gz, .png, .jpg, .jpeg, .bmp, .tif, .tiff";
+    }
+
+    function validateFileCount() {
+      const isBrain3d = modelSelect.value === "brain_3d";
+      const count = examFilesInput.files ? examFilesInput.files.length : 0;
+      if (isBrain3d && count && count !== 4) {
+        examFilesInput.setCustomValidity("3D brain tumor requires exactly 4 files.");
+      } else if (!isBrain3d && count && count !== 1) {
+        examFilesInput.setCustomValidity("Please upload exactly 1 file.");
+      } else {
+        examFilesInput.setCustomValidity("");
+      }
+    }
+
+    modalitySelect.addEventListener("change", function () {
+      const suggested = rules[this.value];
+      if (suggested) {
+        modelSelect.value = suggested;
+      }
+      approachHelp.textContent =
+        suggested === "brain_3d" ? "Suggested: tumor-multiclass pipeline." : "Suggested: DR threshold pipeline.";
+      updateUploadRules();
+      validateFileCount();
+    });
+
+    modelSelect.addEventListener("change", function () {
+      updateUploadRules();
+      validateFileCount();
+    });
+
+    examFilesInput.addEventListener("change", validateFileCount);
+    updateUploadRules();
+  }
+</script>
+{% endblock %}

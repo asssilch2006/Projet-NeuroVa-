@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}NEUROVA{% endblock %}
+{% block content %}
+<section class="nv-hero">
+  <div class="nv-hero-inner">
+    <div>
+      <h1>AI-assisted reads for brain tumors and diabetic retinopathy</h1>
+      <p>
+        Upload MRI volumes or fundus images, run secure in-house inference, and review overlays,
+        metrics, and structured reports in one clinical workspace.
+      </p>
+      <div class="nv-hero-cta">
+        <a class="nv-btn nv-btn--primary" href="{{ url_for('auth.register') }}">Get started</a>
+        <a class="nv-btn nv-btn--ghost" href="{{ url_for('auth.login') }}" style="border-color: rgba(255,255,255,.35); color: #e2e8f0;">Log in</a>
+      </div>
+    </div>
+    <div class="nv-hero-panel">
+      <h3>Built on your Flask backend</h3>
+      <ul class="nv-hero-list">
+        <li>Doctor accounts with specialty-aware uploads</li>
+        <li>Patient folders, exams, and async Celery jobs</li>
+        <li>Brain: 4-sequence MRI → 2D/3D overlays & volumes</li>
+        <li>Eye: fundus image → DR grade & probability table</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="nv-section">
+  <h2>Why teams choose NEUROVA</h2>
+  <div class="nv-features">
+    <div class="nv-feature nv-card nv-card-pad">
+      <h4>Unified dashboard</h4>
+      <p>Track scans, completed analyses, and pending jobs from a single cockpit aligned with your data model.</p>
+    </div>
+    <div class="nv-feature nv-card nv-card-pad">
+      <h4>Dual workflows</h4>
+      <p>Neuro-oncology and retina specialists each get guided uploads, without changing the underlying routes.</p>
+    </div>
+    <div class="nv-feature nv-card nv-card-pad">
+      <h4>Audit-ready</h4>
+      <p>Authentication, folder ownership, and exam lineage mirror how hospital IT expects imaging apps to behave.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

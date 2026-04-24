@@ -1,0 +1,50 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: hackathon
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    command: flask run --host=0.0.0.0 --port=5000
+    environment:
+      FLASK_APP: run.py
+      DATABASE_URL: mysql+pymysql://root:@mysql/hackathon
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./:/app
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mysql
+      - redis
+
+  worker:
+    build: .
+    command: celery -A app.extensions.celery worker --loglevel=info
+    environment:
+      FLASK_APP: run.py
+      DATABASE_URL: mysql+pymysql://root:@mysql/hackathon
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./:/app
+    depends_on:
+      - mysql
+      - redis
+
+volumes:
+  mysql_data:
+

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Analysis result · Job {{ job.id }}{% endblock %}
+{% block page_heading %}Analysis result{% endblock %}
+{% block breadcrumbs %}
+<div class="nv-breadcrumb">
+  <a href="{{ url_for('site.dashboard') }}">Dashboard</a>
+  · Job #{{ job.id }}
+</div>
+{% endblock %}
+{% block content %}
+<div class="nv-card nv-card-pad mb-4">
+  <div class="nv-split">
+    <div>
+      <h2 class="nv-card-title mb-1">Case #{{ job.id }}</h2>
+      <p class="nv-muted mb-0">
+        <strong>Model:</strong> {{ job.model_type }} ·
+        <strong>Patient:</strong> {{ job.exam.folder.patient.first_name }} {{ job.exam.folder.patient.last_name }} ·
+        <strong>Folder:</strong> {{ job.exam.folder.title }}
+      </p>
+    </div>
+    <div class="text-md-end">
+      {% if result.diagnosis_label %}
+        <span class="nv-badge nv-badge--info">{{ result.diagnosis_label }}</span>
+      {% endif %}
+      {% if result.confidence is not none %}
+        <span class="nv-badge nv-badge--muted ms-1">Confidence {{ "%.0f"|format(result.confidence * 100) }}%</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if job.model_type == "brain_3d" %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="nv-card nv-card-pad nv-img-panel">
+        <h6 class="fw-semibold mb-2">Axial</h6>
+        {% if assets.axial_overlay_path %}
+          {% set axial_raw = assets.axial_overlay_path|replace('axial_overlay.png','axial_raw.png') %}
+          {% set axial_multi = assets.axial_overlay_path|replace('axial_overlay.png','axial_multiclass.png') %}
+          <ul class="nav nav-tabs nav-tabs-sm nv-tabs mt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#axial-overlay" type="button" role="tab">Binary</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#axial-multi" type="button" role="tab">Multiclass</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#axial-raw" type="button" role="tab">Raw</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-2">
+            <div class="tab-pane fade show active" id="axial-overlay" role="tabpanel">
+              <img src="{{ assets.axial_overlay_path }}" alt="Axial binary overlay" />
+            </div>
+            <div class="tab-pane fade" id="axial-multi" role="tabpanel">
+              <img src="{{ axial_multi }}" alt="Axial multiclass overlay" />
+            </div>
+            <div class="tab-pane fade" id="axial-raw" role="tabpanel">
+              <img src="{{ axial_raw }}" alt="Axial raw" />
+            </div>
+          </div>
+        {% else %}
+          <p class="nv-muted mb-0">Axial image not available.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="nv-card nv-card-pad nv-img-panel">
+        <h6 class="fw-semibold mb-2">Coronal</h6>
+        {% if assets.coronal_overlay_path %}
+          {% set coronal_raw = assets.coronal_overlay_path|replace('coronal_overlay.png','coronal_raw.png') %}
+          {% set coronal_multi = assets.coronal_overlay_path|replace('coronal_overlay.png','coronal_multiclass.png') %}
+          <ul class="nav nav-tabs nav-tabs-sm nv-tabs mt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#coronal-overlay" type="button" role="tab">Binary</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#coronal-multi" type="button" role="tab">Multiclass</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#coronal-raw" type="button" role="tab">Raw</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-2">
+            <div class="tab-pane fade show active" id="coronal-overlay" role="tabpanel">
+              <img src="{{ assets.coronal_overlay_path }}" alt="Coronal binary overlay" />
+            </div>
+            <div class="tab-pane fade" id="coronal-multi" role="tabpanel">
+              <img src="{{ coronal_multi }}" alt="Coronal multiclass overlay" />
+            </div>
+            <div class="tab-pane fade" id="coronal-raw" role="tabpanel">
+              <img src="{{ coronal_raw }}" alt="Coronal raw" />
+            </div>
+          </div>
+        {% else %}
+          <p class="nv-muted mb-0">Coronal image not available.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="nv-card nv-card-pad nv-img-panel">
+        <h6 class="fw-semibold mb-2">Sagittal</h6>
+        {% if assets.sagittal_overlay_path %}
+          {% set sagittal_raw = assets.sagittal_overlay_path|replace('sagittal_overlay.png','sagittal_raw.png') %}
+          {% set sagittal_multi = assets.sagittal_overlay_path|replace('sagittal_overlay.png','sagittal_multiclass.png') %}
+          <ul class="nav nav-tabs nav-tabs-sm nv-tabs mt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#sagittal-overlay" type="button" role="tab">Binary</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#sagittal-multi" type="button" role="tab">Multiclass</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#sagittal-raw" type="button" role="tab">Raw</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-2">
+            <div class="tab-pane fade show active" id="sagittal-overlay" role="tabpanel">
+              <img src="{{ assets.sagittal_overlay_path }}" alt="Sagittal binary overlay" />
+            </div>
+            <div class="tab-pane fade" id="sagittal-multi" role="tabpanel">
+              <img src="{{ sagittal_multi }}" alt="Sagittal multiclass overlay" />
+            </div>
+            <div class="tab-pane fade" id="sagittal-raw" role="tabpanel">
+              <img src="{{ sagittal_raw }}" alt="Sagittal raw" />
+            </div>
+          </div>
+        {% else %}
+          <p class="nv-muted mb-0">Sagittal image not available.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="nv-card nv-card-pad nv-viewer-panel">
+        <h6 class="fw-semibold mb-2">3D brain + tumor</h6>
+        {% if assets.html_3d_path %}
+          {% set html_gray = assets.html_3d_path|replace('brain_tumor_3d_multiclass.html','brain_tumor_3d_gray.html') %}
+          <ul class="nav nav-tabs nav-tabs-sm nv-tabs mt-2" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#view3d-multi" type="button" role="tab">Multiclass</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#view3d-gray" type="button" role="tab">Gray</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-2">
+            <div class="tab-pane fade show active" id="view3d-multi" role="tabpanel">
+              <iframe src="{{ assets.html_3d_path }}" title="3D multiclass"></iframe>
+            </div>
+            <div class="tab-pane fade" id="view3d-gray" role="tabpanel">
+              <iframe src="{{ html_gray }}" title="3D gray"></iframe>
+            </div>
+          </div>
+        {% else %}
+          <p class="nv-muted mb-0">3D visualization not available.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="nv-card nv-card-pad">
+        <div class="nv-split">
+          <h6 class="fw-semibold mb-0">Multiclass legend</h6>
+          <span class="nv-muted small">Overlay + 3D share colors</span>
+        </div>
+        <div class="mt-2 d-flex flex-wrap gap-2">
+          <span class="badge rounded-pill" style="background:#facc15;color:#111827;">ET (1)</span>
+          <span class="badge rounded-pill" style="background:#ef4444;">NETC (2)</span>
+          <span class="badge rounded-pill" style="background:#22c55e;">SNFH (3)</span>
+          <span class="badge rounded-pill" style="background:#38bdf8;color:#0f172a;">RC (4)</span>
+        </div>
+
+        {% set cls = result.report_json.get("classes", {}) if result.report_json else {} %}
+        {% if cls %}
+          <div class="d-flex flex-wrap gap-3 mt-2 small nv-muted">
+            <div><strong>Total voxels:</strong> {{ result.report_json.get("total_tumor_voxels", 0) }}</div>
+            <div><strong>Total volume:</strong> {{ "%.3f"|format(result.report_json.get("tumor_volume_cm3")) if result.report_json.get("tumor_volume_cm3") is not none else "-" }} cm³</div>
+          </div>
+          <div class="nv-table-wrap mt-3">
+            <table class="nv-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th class="text-end">Voxels</th>
+                  <th class="text-end">Volume (cm³)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cls_id, item in cls.items() %}
+                  <tr>
+                    <td>{{ item.get("name", "Class " ~ cls_id) }}</td>
+                    <td class="text-end">{{ item.get("voxels", 0) }}</td>
+                    <td class="text-end">
+                      {{ "%.3f"|format(item.get("volume_cm3")) if item.get("volume_cm3") is not none else "-" }}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="nv-muted small mt-3 mb-0">No per-class breakdown available for this job.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  {% set p = (job.exam.uploaded_file_path or '')|lower %}
+  {% set raster = p.endswith('.png') or p.endswith('.jpg') or p.endswith('.jpeg') or p.endswith('.bmp') or p.endswith('.tif') or p.endswith('.tiff') or p.endswith('.webp') %}
+  <div class="row g-3">
+    {% if raster %}
+    <div class="col-lg-5">
+      <div class="nv-card nv-card-pad nv-img-panel">
+        <h6 class="fw-semibold mb-2">Fundus preview</h6>
+        <p class="nv-muted small">Source upload served from your secured uploads route.</p>
+        <img src="{{ url_for('exams.exam_source_file', exam_id=job.exam.id) }}" alt="Fundus source" />
+      </div>
+    </div>
+    {% endif %}
+    <div class="{% if raster %}col-lg-7{% else %}col-12{% endif %}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="nv-card nv-card-pad h-100">
+            <h6 class="fw-semibold mb-2">Classification summary</h6>
+            <p class="mb-1"><strong>Diagnosis:</strong> {{ result.diagnosis_label or "—" }}</p>
+            <p class="mb-0"><strong>Confidence:</strong> {{ "%.2f"|format(result.confidence) if result.confidence is not none else "—" }}</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="nv-card nv-card-pad h-100">
+            <h6 class="fw-semibold mb-2">Probabilities</h6>
+            {% set probs = result.report_json.get("probabilities", {}) if result.report_json else {} %}
+            {% if probs %}
+              <div class="nv-table-wrap">
+                <table class="nv-table">
+                  <thead><tr><th>Class</th><th class="text-end">Score</th></tr></thead>
+                  <tbody>
+                    {% for label, score in probs.items() %}
+                      <tr>
+                        <td>{{ label }}</td>
+                        <td class="text-end">{{ "%.4f"|format(score) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="nv-muted mb-0">No probability details available.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% if not raster %}
+        <p class="nv-muted small mt-3 mb-0">Raster fundus preview is only shown for common image extensions; NIfTI sources stay in storage.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="nv-split mt-4">
+  <a class="nv-btn nv-btn--ghost" href="{{ url_for('patients.view_patient', patient_id=job.exam.folder.patient_id) }}">Back to patient</a>
+  <div class="d-flex gap-2 flex-wrap">
+    <button type="button" class="nv-btn nv-btn--ghost" onclick="window.print()">Print / PDF</button>
+    <a class="nv-btn nv-btn--primary" href="{{ url_for('results.job_result_payload', job_id=job.id) }}">Download JSON</a>
+  </div>
+</div>
+{% endblock %}

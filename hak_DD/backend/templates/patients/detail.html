@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.first_name }} {{ patient.last_name }}{% endblock %}
+{% block page_heading %}Patient profile{% endblock %}
+{% block breadcrumbs %}
+<div class="nv-breadcrumb">
+  <a href="{{ url_for('patients.list_patients') }}">Patients</a>
+  · {{ patient.first_name }} {{ patient.last_name }}
+</div>
+{% endblock %}
+{% block content %}
+<div class="row g-4" id="folders">
+  <div class="col-lg-4">
+    <div class="nv-card nv-card-pad">
+      <h2 class="nv-card-title">Demographics</h2>
+      <p class="mb-2"><span class="nv-muted">Name</span><br /><strong>{{ patient.first_name }} {{ patient.last_name }}</strong></p>
+      <p class="mb-2"><span class="nv-muted">Birth date</span><br /><strong>{{ patient.birth_date or "—" }}</strong></p>
+      <p class="mb-0"><span class="nv-muted">Phone</span><br /><strong>{{ patient.phone or "—" }}</strong></p>
+    </div>
+    <div class="nv-card nv-card-pad mt-4">
+      <h2 class="nv-card-title">New medical folder</h2>
+      <p class="nv-card-sub">Folders group exams the way your backend expects.</p>
+      <form method="post" action="{{ url_for('patients.create_folder', patient_id=patient.id) }}">
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="title">Title</label>
+          <input id="title" class="nv-input" name="title" placeholder="e.g. Baseline MRI" required />
+        </div>
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="ctx">Diagnosis context</label>
+          <input id="ctx" class="nv-input" name="diagnosis_context" placeholder="Optional" />
+        </div>
+        <div class="nv-form-row">
+          <label class="nv-form-label" for="st">Status</label>
+          <select id="st" class="nv-select" name="status">
+            <option value="new">new</option>
+            <option value="in_progress">in_progress</option>
+            <option value="follow_up">follow_up</option>
+            <option value="closed">closed</option>
+          </select>
+        </div>
+        <button class="nv-btn nv-btn--primary w-100" type="submit">Create folder</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="nv-card nv-card-pad">
+      <h2 class="nv-card-title">Medical folders</h2>
+      <p class="nv-card-sub">Upload exams from a folder — each upload enqueues a Celery inference job.</p>
+      {% if folders %}
+      <div class="nv-table-wrap">
+        <table class="nv-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Context</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in folders %}
+            <tr>
+              <td><strong>{{ f.title }}</strong></td>
+              <td class="nv-muted">{{ f.diagnosis_context or "—" }}</td>
+              <td><span class="nv-badge nv-status-{{ f.status }}">{{ f.status }}</span></td>
+              <td class="text-end">
+                <a class="nv-btn nv-btn--primary nv-btn--sm" href="{{ url_for('exams.new_exam', folder_id=f.id) }}">Upload exam</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="nv-muted mb-0">No folders yet. Create one to enable uploads.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
